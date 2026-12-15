@@ -4,7 +4,7 @@
 [module-10-best-practice-pipeline.md](../module-10-best-practice-pipeline.md)
 
 ## Difficoltà
-Hard — esercizio finale del corso
+Hard — pipeline FASTA completa
 
 ---
 
@@ -216,3 +216,11 @@ Questa è la pipeline più complessa del corso — non aspettarti di scriverla i
 - `comm` / `grep -f` per l'intersezione: non servono qui, ma il pattern è utile se estendi la pipeline
 
 </details>
+
+---
+
+## Documentazione utile
+
+- [GNU Bash — `set -euo pipefail` & `trap`](https://www.gnu.org/software/bash/manual/html_node/The-Set-Builtin.html)
+- [GNU Coreutils — `mktemp` & `tee`](https://www.gnu.org/software/coreutils/manual/html_node/mktemp-invocation.html)
+- [ShellCheck Wiki](https://www.shellcheck.net/wiki/)

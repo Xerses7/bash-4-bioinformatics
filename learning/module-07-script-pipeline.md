@@ -1,16 +1,16 @@
 # Modulo 7: Script robusti | Pipeline da riga di comando
 
 ## Obiettivo
-Scrivere script BASH con un'interfaccia CLI professionale — argomenti, opzioni, messaggi di uso, exit code appropriati — come i tool bioinformatici reali.
+Scrivere script BASH con un'interfaccia CLI professionale — shebang portabile, opzioni con `getopts` e `case`, `usage()`, `exec` per redirect pulito e exit code convenzionali — come i tool bioinformatici reali.
 
 ## Prerequisiti
-- Moduli 1–6: comandi base, variabili, I/O, condizionali, loop, funzioni
+- [Moduli 1–6](module-06-funzioni-tools.md): comandi base, variabili, I/O, condizionali, loop, funzioni
 
 ---
 
 ## Parte 1 — BASH: Script robusti
 
-### Lo shebang
+### Lo shebang portabile
 
 La prima riga di ogni script dovrebbe essere:
 
@@ -18,20 +18,20 @@ La prima riga di ogni script dovrebbe essere:
 #!/usr/bin/env bash
 ```
 
-`/usr/bin/env bash` trova `bash` nel PATH dell'utente, il che rende lo script portabile su sistemi dove bash non è in `/bin/bash` (macOS con Homebrew, alcuni server).
+`/usr/bin/env bash` cerca `bash` nel `PATH` dell'utente invece di fissare `/bin/bash`, rendendo lo script portabile su Linux, WSL2, macOS (Homebrew) e ambienti conda/HPC.
 
 ### Argomenti posizionali
 
-Quando esegui `./myscript.sh input.fasta output.txt 10`, dentro lo script:
+Quando esegui `./myscript.sh input.fasta output.txt 10`:
 
 | Variabile | Valore |
 |---|---|
-| `$0` | `./myscript.sh` (nome dello script) |
+| `$0` | `./myscript.sh` (nome con cui è invocato lo script) |
 | `$1` | `input.fasta` |
 | `$2` | `output.txt` |
 | `$3` | `10` |
 | `$#` | `3` (numero di argomenti) |
-| `$@` | tutti gli argomenti come lista separata |
+| `$@` | tutti gli argomenti come elementi separati (usare `"$@"`) |
 
 **Validare gli argomenti obbligatori:**
 
@@ -39,127 +39,46 @@ Quando esegui `./myscript.sh input.fasta output.txt 10`, dentro lo script:
 #!/usr/bin/env bash
 
 if [ "$#" -lt 2 ]; then
-    echo "Uso: $0 <input.fasta> <output.txt>" >&2
-    exit 1
+    echo "Uso: $(basename "$0") <input.fasta> <output.txt>" >&2
+    exit 2
 fi
 
 input="$1"
 output="$2"
 ```
 
-Usa `exit 1` (o qualsiasi valore ≠ 0) per segnalare errore, `exit 0` per successo.
-
 ---
 
-### Messaggi di uso (usage)
+### Messaggi di uso (`usage`) e Heredoc (`<< EOF`)
 
-Ogni script professionale ha una funzione `usage()`:
+Ogni script professionale espone una funzione `usage()`. Usando un **heredoc** (`cat << EOF ... EOF`) puoi scrivere messaggi multi-riga puliti senza ripetere `echo`:
 
 ```bash
 usage() {
-    echo "Uso: $(basename "$0") [OPZIONI] <input.fasta>"
-    echo ""
-    echo "Filtra le sequenze di un file FASTA per lunghezza minima."
-    echo ""
-    echo "Opzioni:"
-    echo "  -o FILE     file di output (default: stdout)"
-    echo "  -m NUM      lunghezza minima in bp (default: 100)"
-    echo "  -h          mostra questo aiuto"
-    echo ""
-    echo "Esempio:"
-    echo "  $(basename "$0") -m 200 -o filtrate.fasta sequenze.fasta"
+    cat << EOF
+Uso: $(basename "$0") [OPZIONI] <input.fasta>
+
+Filtra le sequenze di un file FASTA per lunghezza minima.
+
+Opzioni:
+  -o FILE     file di output (default: stdout)
+  -m NUM      lunghezza minima in bp (default: 100)
+  -h          mostra questo aiuto
+
+Esempio:
+  $(basename "$0") -m 200 -o filtrate.fasta sequenze.fasta
+EOF
 }
 ```
 
-Questa funzione va chiamata quando l'utente passa `-h` o quando gli argomenti sono sbagliati.
-
 ---
 
-### getopts — parsing delle opzioni
+### `case ... esac` e `getopts` — parsing delle opzioni
 
-`getopts` è lo strumento BASH standard per parsare opzioni in stile Unix (`-o`, `-m NUM`, ecc.):
+`case` confronta un valore contro più pattern (molto più leggibile di una catena di `elif`), mentre `getopts` è il built-in BASH standard per parsare flag Unix (`-o FILE`, `-m 200`, `-v`, `-h`):
 
 ```bash
 #!/usr/bin/env bash
-
-output=""
-min_len=100
-
-while getopts "o:m:h" opt; do
-    case "$opt" in
-        o) output="$OPTARG" ;;
-        m) min_len="$OPTARG" ;;
-        h) usage; exit 0 ;;
-        ?) usage; exit 1 ;;
-    esac
-done
-
-shift $(( OPTIND - 1 ))   # rimuove le opzioni già parsate, lascia gli argomenti posizionali
-```
-
-**Come funziona la stringa delle opzioni:**
-- `"o:m:h"` — `o` e `m` hanno i due punti (richiedono un argomento), `h` no
-- `$OPTARG` — il valore dell'argomento dell'opzione corrente
-- `shift $(( OPTIND - 1 ))` — dopo il loop, `$1` sarà il primo argomento non-opzione
-
-Dopo `shift`, puoi accedere agli argomenti posizionali normalmente:
-
-```bash
-input_file="$1"
-if [ -z "$input_file" ]; then
-    echo "Errore: file di input mancante" >&2
-    usage
-    exit 1
-fi
-```
-
----
-
-### Exit code e `$?`
-
-Ogni comando restituisce un exit code. `0` = successo, qualsiasi altro valore = errore.
-
-```bash
-grep "^>" "$file"
-if [ "$?" -ne 0 ]; then
-    echo "Nessun header trovato in $file" >&2
-    exit 1
-fi
-```
-
-Forma più compatta (idiomatica):
-
-```bash
-if ! grep -q "^>" "$file"; then
-    echo "Nessun header trovato in $file" >&2
-    exit 1
-fi
-```
-
-**Exit code convenzionali:**
-- `0` — successo
-- `1` — errore generico
-- `2` — uso scorretto (argomenti sbagliati)
-- `126` — comando non eseguibile
-- `127` — comando non trovato
-
----
-
-### Struttura completa di uno script professionale
-
-```bash
-#!/usr/bin/env bash
-
-# --- Funzioni ---
-
-usage() {
-    echo "Uso: $(basename "$0") [OPZIONI] <input.fasta>"
-    echo "  -o FILE     output (default: stdout)"
-    echo "  -m NUM      lunghezza minima bp (default: 100)"
-    echo "  -h          aiuto"
-}
-
-# --- Parsing delle opzioni ---
 
 output=""
 min_len=100
@@ -172,36 +91,63 @@ while getopts "o:m:h" opt; do
         ?) usage >&2; exit 2 ;;
     esac
 done
-shift $(( OPTIND - 1 ))
 
-# --- Validazione argomenti ---
+shift $(( OPTIND - 1 ))   # rimuove le opzioni già parsate, lasciando gli argomenti posizionali
+```
 
-input="$1"
-if [ -z "$input" ]; then
+**Come funziona ogni elemento:**
+- `"o:m:h"` — i due punti `:` dopo una lettera significano che quel flag **richiede un argomento** (`-o FILE`, `-m NUM`); `h` senza `:` è un flag booleano (`-h`)
+- `$OPTARG` — contiene il valore passato all'opzione corrente
+- `$OPTIND` — indice del prossimo argomento da leggere
+- `shift $(( OPTIND - 1 ))` — fa scorrere i parametri posizionali così dopo il loop `$1` è il primo argomento **non-opzione** (es. `<input.fasta>`)
+- `;;` — chiude ogni ramo del `case`
+
+Dopo `shift`, validi gli argomenti posizionali (usando `${1:-}` per essere sicuri anche con `set -u`):
+
+```bash
+input_file="${1:-}"
+if [ -z "$input_file" ]; then
     echo "Errore: file di input mancante" >&2
     usage >&2
     exit 2
 fi
+```
 
-if [ ! -f "$input" ]; then
-    echo "Errore: file non trovato: $input" >&2
+---
+
+### Exit code convenzionali
+
+Ogni comando restituisce un codice di uscita (`$?`):
+
+| Exit code | Significato convenzionale |
+|---|---|
+| `0` | Successo |
+| `1` | Errore generico / errore sui dati o I/O |
+| `2` | Uso scorretto della CLI (flag sconosciuti, argomenti mancanti) |
+| `126` | File trovato ma non eseguibile (permessi) |
+| `127` | Comando non trovato nel `PATH` |
+
+Forma idiomatica per testare un comando senza leggere manualmente `$?`:
+
+```bash
+if ! grep -q "^>" "$file"; then
+    echo "Errore: nessun header FASTA trovato in $file" >&2
     exit 1
 fi
+```
 
-# --- Logica principale ---
+---
 
-# Se output è vuoto, usa stdout
-exec_output() {
-    if [ -n "$output" ]; then
-        "$@" > "$output"
-    else
-        "$@"
-    fi
-}
+### Redirect globale con `exec > "$output"`
 
-# ... corpo dello script ...
+Quando uno script ha un'opzione opzionale `-o FILE` (default: `stdout`), invece di scrivere `if [ -n "$output" ]` su ogni `echo`, puoi reindirizzare lo `stdout` dell'intero script una sola volta con `exec`:
 
-exit 0
+```bash
+if [ -n "$output" ]; then
+    exec > "$output"
+fi
+# Da qui in poi, tutti gli echo/printf su stdout vanno automaticamente in "$output"!
+# I messaggi su stderr (>&2) restano comunque visibili sul terminale.
 ```
 
 ---
@@ -210,13 +156,13 @@ exit 0
 
 ### Perché un'interfaccia CLI professionale?
 
-Tool come `samtools`, `bedtools`, `seqkit` hanno tutti la stessa struttura: opzioni con flag, messaggio di uso, exit code precisi. Questo non è solo estetica — è quello che permette di **comporre tool in pipeline**:
+Tool come `samtools`, `bedtools` e `seqkit` condividono le stesse convenzioni: flag chiari, `usage` su `-h`, dati su `stdout`, diagnostica su `stderr`, exit code precisi. È ciò che rende possibile **comporre tool in pipeline**:
 
 ```bash
-fasta_filter.sh -m 200 input.fasta | fasta_stats.sh -o report.tsv
+./fasta_filter.sh -m 200 input.fasta | ./fasta_stats.sh -o report.tsv
 ```
 
-Se uno script stampa errori su stdout invece di stderr, o esce con codice 0 anche in caso di errore, la pipeline produce silenziosamente risultati sbagliati.
+Se uno script mescola log su `stdout` o esce con `0` dopo un errore, corrompe silenziosamente lo stadio successivo della pipeline.
 
 ### Esempio completo: `fasta_filter.sh`
 
@@ -225,18 +171,20 @@ Se uno script stampa errori su stdout invece di stderr, o esce con codice 0 anch
 # fasta_filter.sh — filtra sequenze FASTA per lunghezza minima
 
 usage() {
-    echo "Uso: $(basename "$0") [OPZIONI] <input.fasta>"
-    echo ""
-    echo "Filtra le sequenze più corte di una soglia minima."
-    echo ""
-    echo "Opzioni:"
-    echo "  -m NUM   lunghezza minima in bp (default: 100)"
-    echo "  -o FILE  file di output (default: stdout)"
-    echo "  -v       verbose: mostra quante sequenze sono state filtrate"
-    echo "  -h       mostra questo aiuto"
-    echo ""
-    echo "Esempio:"
-    echo "  $(basename "$0") -m 500 -o long_seqs.fasta genome.fasta"
+    cat << EOF
+Uso: $(basename "$0") [OPZIONI] <input.fasta>
+
+Filtra le sequenze più corte di una soglia minima.
+
+Opzioni:
+  -m NUM   lunghezza minima in bp (default: 100)
+  -o FILE  file di output (default: stdout)
+  -v       verbose: mostra statistiche di filtraggio su stderr
+  -h       mostra questo aiuto
+
+Esempio:
+  $(basename "$0") -m 500 -o long_seqs.fasta genome.fasta
+EOF
 }
 
 min_len=100
@@ -254,7 +202,7 @@ while getopts "m:o:vh" opt; do
 done
 shift $(( OPTIND - 1 ))
 
-input="$1"
+input="${1:-}"
 if [ -z "$input" ]; then
     echo "Errore: file di input mancante" >&2
     usage >&2
@@ -265,12 +213,12 @@ if [ ! -f "$input" ]; then
     exit 1
 fi
 
-# Redirect dell'output
+# Redirect dello stdout verso file se -o è stato specificato
 if [ -n "$output" ]; then
     exec > "$output"
 fi
 
-# Filtraggio
+# Filtraggio FASTA multi-riga
 totale=0
 passate=0
 seq=""
@@ -278,14 +226,12 @@ header=""
 
 while IFS= read -r riga; do
     if [[ "$riga" == ">"* ]]; then
-        # Processa la sequenza precedente (se c'è)
         if [ -n "$header" ]; then
-            (( totale++ ))
-            len=${#seq}
-            if [ "$len" -ge "$min_len" ]; then
+            totale=$(( totale + 1 ))
+            if [ "${#seq}" -ge "$min_len" ]; then
                 echo "$header"
                 echo "$seq"
-                (( passate++ ))
+                passate=$(( passate + 1 ))
             fi
         fi
         header="$riga"
@@ -295,44 +241,36 @@ while IFS= read -r riga; do
     fi
 done < "$input"
 
-# Processa l'ultima sequenza
+# Non dimenticare l'ultima sequenza!
 if [ -n "$header" ]; then
-    (( totale++ ))
-    len=${#seq}
-    if [ "$len" -ge "$min_len" ]; then
+    totale=$(( totale + 1 ))
+    if [ "${#seq}" -ge "$min_len" ]; then
         echo "$header"
         echo "$seq"
-        (( passate++ ))
+        passate=$(( passate + 1 ))
     fi
 fi
 
-if $verbose; then
-    echo "Sequenze totali:  $totale" >&2
-    echo "Sequenze passate: $passate" >&2
+if [ "$verbose" = true ]; then
+    echo "Sequenze totali:   $totale" >&2
+    echo "Sequenze passate:  $passate" >&2
     echo "Sequenze filtrate: $(( totale - passate ))" >&2
 fi
 
 exit 0
 ```
 
-### Usarlo in una pipeline
+### Comporlo in pipeline
 
 ```bash
-# Usa direttamente
+# Uso diretto con verbose su stderr e dati su file
 ./fasta_filter.sh -m 300 -v -o filtrate.fasta genoma.fasta
 
-# In una pipeline
-./fasta_filter.sh -m 300 genoma.fasta | grep -c "^>"
+# In una pipe (stdout passa a grep, mentre -v resta leggibile su stderr)
+./fasta_filter.sh -m 300 -v genoma.fasta | grep -c "^>"
 
-# Concatenare due filtri
-./fasta_filter.sh -m 100 raw.fasta | ./fasta_filter.sh -m 500 > long_seqs.fasta
-```
-
-### Controllare gli exit code nelle pipeline
-
-```bash
-./fasta_filter.sh -m 300 input.fasta > output.fasta
-if [ "$?" -ne 0 ]; then
+# Controllare l'esito in una pipeline sequenziale
+if ! ./fasta_filter.sh -m 300 input.fasta > output.fasta; then
     echo "Filtraggio fallito. Pipeline interrotta." >&2
     exit 1
 fi
@@ -340,23 +278,65 @@ fi
 
 ---
 
+## Riferimento rapido dei comandi
+
+| Comando / Costrutto | Flag / Sintassi usata | Cosa fa | Documentazione ufficiale |
+|---|---|---|---|
+| `#!/usr/bin/env bash` | — | Shebang portabile che individua `bash` nel `PATH` | [GNU Coreutils — `env`](https://www.gnu.org/software/coreutils/manual/html_node/env-invocation.html) |
+| `getopts` | `while getopts "m:o:vh" opt` | Parsa opzioni brevi CLI, popolando `$opt`, `$OPTARG` e `$OPTIND` | [GNU Bash — `getopts`](https://www.gnu.org/software/bash/manual/html_node/Bourne-Shell-Builtins.html#index-getopts) |
+| `case ... in ... esac` | `pattern) cmd ;;` | Diramazione multipla basata su pattern matching | [GNU Bash — `case`](https://www.gnu.org/software/bash/manual/html_node/Conditional-Constructs.html#index-case) |
+| `shift` | `shift $(( OPTIND - 1 ))` | Scarta i primi N parametri posizionali spostando `$1`, `$2`... | [GNU Bash — `shift`](https://www.gnu.org/software/bash/manual/html_node/Bourne-Shell-Builtins.html#index-shift) |
+| `cat << EOF` | Heredoc | Invia un blocco di testo multi-riga su `stdin` | [GNU Bash — Here Documents](https://www.gnu.org/software/bash/manual/html_node/Redirections.html#Here-Documents) |
+| `exec` | `exec > "$output"` | Applica permanentemente un redirect alla shell corrente | [GNU Bash — `exec`](https://www.gnu.org/software/bash/manual/html_node/Bourne-Shell-Builtins.html#index-exec) |
+| `${#seq}` | Parameter expansion | Restituisce la lunghezza in caratteri di una variabile (Modulo 8) | [GNU Bash — Shell Parameter Expansion](https://www.gnu.org/software/bash/manual/html_node/Shell-Parameter-Expansion.html) |
+| `exit` | `0`, `1`, `2` | Termina lo script con codice convenzionale Unix | [GNU Bash — Exit Status](https://www.gnu.org/software/bash/manual/html_node/Exit-Status.html) |
+
+---
+
+## Esercizi rapidi (in lezione)
+
+1. **Scheletro `getopts` da memoria:** scrivi uno script `/tmp/m07_cli.sh` che accetti `-n NOME`, `-r RIPETIZIONI` (default `1`) e `-h` (stampa `usage()` ed esce con `0`), e stampi `NOME` per `RIPETIZIONI` volte. Verifica che un flag sconosciuto (`-z`) esca con codice `2`.
+2. **Test di `shift`:** aggiungi al tuo script la riga `shift $(( OPTIND - 1 ))` e stampa `"Argomenti rimasti ($#): $*"`. Invocalo con `-n BRCA1 -r 2 file1.fasta file2.fasta` e osserva cosa rimane in `$1` e `$2`.
+3. **Output su stdout vs `-o`:** aggiungi `-o FILE` con `if [ -n "$output" ]; then exec > "$output"; fi` e un messaggio `"Debug: finito"` su `>&2`. Verifica che con `-o /tmp/out.txt` i dati vadano nel file mentre il debug compaia comunque sul terminale.
+4. **Controllo con `shellcheck`:** lancia `shellcheck /tmp/m07_cli.sh` e correggi eventuali avvisi fino a ottenere uscita pulita (`echo $?` → `0`).
+
+<details>
+<summary>Suggerimenti per gli esercizi rapidi</summary>
+
+- **1:** stringa `getopts`: `"n:r:h"`. Nel ramo `?)` chiama `usage >&2; exit 2`.
+- **2:** senza `shift $(( OPTIND - 1 ))`, `$1` varrebbe ancora `"-n"` invece di `"file1.fasta"`.
+- **3:** `exec > "$output"` redirige solo il file descriptor `1` (`stdout`), lasciando invariato `2` (`stderr`).
+
+</details>
+
+---
+
 ## Key Takeaways
 
 **BASH:**
-- `#!/usr/bin/env bash` — shebang portabile, sempre presente
-- `getopts "o:m:h" opt` — parsing standard delle opzioni; `:` dopo la lettera = richiede argomento
-- `shift $(( OPTIND - 1 ))` — rimuove le opzioni parsate, espone gli argomenti posizionali
-- `exit 0/1/2` — 0 successo, 1 errore logico, 2 uso scorretto
-- Errori su `stderr` (`>&2`), dati su `stdout` — principio fondamentale di composizione
+- `#!/usr/bin/env bash` — shebang portabile per tutti i sistemi Unix/Linux/WSL2
+- `getopts "o:m:h" opt` + `case` — parsing pulito delle opzioni; `:` = flag con argomento
+- `shift $(( OPTIND - 1 ))` — espone gli argomenti posizionali dopo le opzioni
+- `exec > "$output"` — gestisce in 3 righe l'opzione `-o FILE` con default `stdout`
+- `exit 0` (OK), `exit 1` (errore), `exit 2` (uso CLI errato); errori sempre su `>&2`
 
 **Bioinformatica:**
-- Un'interfaccia CLI con `-m`, `-o`, `-h` è lo standard de facto per i tool bioinformatici
-- Separare stderr da stdout permette di usare lo script nelle pipeline senza inquinare i dati
-- Il flag `-v` (verbose) per informazioni diagnostiche su stderr è un pattern comune (es. `samtools`, `bwa`)
-- Script che terminano con exit code precisi possono essere integrati in workflow manager come Snakemake e Nextflow
+- Flag standard (`-i`, `-o`, `-m`, `-v`, `-h`) rendono i tuoi script coerenti con `samtools`, `bedtools`, `seqkit`
+- Separare `stdout` (dati) e `stderr` (diagnostica `-v` ed errori) è ciò che rende componibili le pipeline
+- Exit code precisi permettono l'integrazione in workflow manager come Snakemake e Nextflow
+
+---
+
+## Documentazione e approfondimenti
+
+- [GNU Bash Reference Manual — `getopts` & `shift`](https://www.gnu.org/software/bash/manual/html_node/Bourne-Shell-Builtins.html)
+- [GNU Bash Reference Manual — Exit Status Conventions](https://www.gnu.org/software/bash/manual/html_node/Exit-Status.html)
+- [Command Line Interface Guidelines (clig.dev)](https://clig.dev/) — principi moderni di design CLI
+- [ShellCheck Wiki — SC2213 / SC2220 (`getopts` e `case`)](https://www.shellcheck.net/wiki/SC2220)
+- Nel terminale: `help getopts`, `help case`, `help shift`, `help exec`
 
 ---
 
 ## Prossimo passo
-→ Completa l'esercizio: [exercises/ex-07-script-pipeline.md](exercises/ex-07-script-pipeline.md)
+→ Completa l'esercizio completo: [exercises/ex-07-script-pipeline.md](exercises/ex-07-script-pipeline.md)
 → Poi vai a: [module-08-stringhe-sequenze.md](module-08-stringhe-sequenze.md)

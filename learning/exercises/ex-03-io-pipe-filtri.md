@@ -116,3 +116,11 @@ grep "^>" database_hsp.fasta | grep "Homo sapiens" > human_headers.txt 2> errori
 ```
 
 </details>
+
+---
+
+## Documentazione utile
+
+- [GNU Bash — Redirections & Pipelines](https://www.gnu.org/software/bash/manual/html_node/Redirections.html)
+- [GNU Coreutils — `tee`, `sort`, `uniq`](https://www.gnu.org/software/coreutils/manual/coreutils.html)
+- [GNU Grep Manual](https://www.gnu.org/software/grep/manual/grep.html)

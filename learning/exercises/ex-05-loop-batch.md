@@ -169,3 +169,11 @@ Ricorda di scrivere nel file TSV sia per i file che passano che per quelli che f
 La parte più delicata è scrivere nel TSV in tutti i rami (sia FAIL che OK). Un errore comune è dimenticarsi di `>> "$output"` nel ramo finale.
 
 </details>
+
+---
+
+## Documentazione utile
+
+- [GNU Bash — Looping Constructs (`for`, `while`)](https://www.gnu.org/software/bash/manual/html_node/Looping-Constructs.html)
+- [GNU Coreutils — `basename`, `tr`, `wc`](https://www.gnu.org/software/coreutils/manual/coreutils.html)
+- [ShellCheck Wiki — SC2045 (Use globs instead of `ls`)](https://www.shellcheck.net/wiki/SC2045)

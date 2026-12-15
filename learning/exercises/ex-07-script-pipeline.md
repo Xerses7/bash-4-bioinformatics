@@ -202,3 +202,11 @@ Oppure puoi usare una variabile per accumulare l'output e scriverlo alla fine �
 La parte più delicata è il redirect dell'output: decidi se usare `exec >` (redirect tutto lo stdout) o wrappare gli `echo` in una condizione. `exec >` è più pulito.
 
 </details>
+
+---
+
+## Documentazione utile
+
+- [GNU Bash — `getopts`, `shift`, `exec`](https://www.gnu.org/software/bash/manual/html_node/Bourne-Shell-Builtins.html)
+- [GNU Bash — `case` Conditional Construct](https://www.gnu.org/software/bash/manual/html_node/Conditional-Constructs.html#index-case)
+- [Command Line Interface Guidelines (clig.dev)](https://clig.dev/)

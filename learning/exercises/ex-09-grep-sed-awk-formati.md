@@ -231,3 +231,13 @@ Organizza lo script in sezioni con `echo "=== A: Feature GFF3 ==="` ecc.
 Usa file temporanei in `/tmp/` oppure variabili con process substitution: `comm -12 <(lista_gff) <(lista_blast)`.
 
 </details>
+
+---
+
+## Documentazione utile
+
+- [GNU Grep, Sed & Awk Manuals](https://www.gnu.org/software/gawk/manual/gawk.html)
+- [Sequence Ontology — GFF3 Specification](https://github.com/The-Sequence-Ontology/Specifications/blob/master/gff3.md)
+- [UCSC — BED Format Specification](https://genome.ucsc.edu/FAQ/FAQformat.html#format1)
+- [NCBI BLAST+ — `-outfmt 6` Columns](https://www.ncbi.nlm.nih.gov/books/NBK279684/)
+- [GNU Coreutils — `sort` & `comm`](https://www.gnu.org/software/coreutils/manual/html_node/comm-invocation.html)

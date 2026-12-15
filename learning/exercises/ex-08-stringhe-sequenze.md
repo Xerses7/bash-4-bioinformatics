@@ -196,3 +196,11 @@ fi
 La parte più sottile è `(( comp[$b]++ )) || true` — senza `|| true`, quando il contatore è 0 BASH esce (perché `(( 0 ))` è exit code 1).
 
 </details>
+
+---
+
+## Documentazione utile
+
+- [GNU Bash — Shell Parameter Expansion](https://www.gnu.org/software/bash/manual/html_node/Shell-Parameter-Expansion.html)
+- [GNU Bash — Arrays (`declare -A`)](https://www.gnu.org/software/bash/manual/html_node/Arrays.html)
+- [GNU Awk — `printf` & Floating-Point Math](https://www.gnu.org/software/gawk/manual/html_node/Printf.html)
