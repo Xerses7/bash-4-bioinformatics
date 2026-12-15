@@ -340,5 +340,6 @@ BASH puro è prezioso per capire gli algoritmi e per manipolare metadati/piccole
 ---
 
 ## Prossimo passo
+→ Allenati a memoria con il drill: `./drills/check.sh m08_seq_analysis` (vedi [drills/DRILLS.md](../drills/DRILLS.md))
 → Completa l'esercizio completo: [exercises/ex-08-stringhe-sequenze.md](exercises/ex-08-stringhe-sequenze.md)
 → Poi vai a: [module-09-grep-sed-awk-formati.md](module-09-grep-sed-awk-formati.md)

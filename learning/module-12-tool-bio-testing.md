@@ -244,4 +244,5 @@ Ora sai:
 - Costruire pipeline robuste (`set -euo pipefail`, `trap`, `mktemp`, logging, parallelizzazione)
 - Orchestrare `seqkit`, `samtools` e `bedtools`, e verificare i tuoi script con **`shellcheck`** e **`bats`**
 
+→ Allenati a memoria con il drill: `./drills/check.sh m12_bio_extract` (vedi [drills/DRILLS.md](../drills/DRILLS.md))
 → Completa l'esercizio finale: [exercises/ex-12-tool-bio-testing.md](exercises/ex-12-tool-bio-testing.md)
