@@ -242,5 +242,6 @@ cp /tmp/m11_lab/raw/s1/sample1_R1.fastq.gz /tmp/m11_lab/raw/s2/sample2_R1.fastq.
 ---
 
 ## Prossimo passo
+→ Allenati a memoria con il drill: `./drills/check.sh m11_fastq_qc` (vedi [drills/DRILLS.md](../drills/DRILLS.md))
 → Completa l'esercizio completo: [exercises/ex-11-compressi-find-fastq.md](exercises/ex-11-compressi-find-fastq.md)
 → Poi vai a: [module-12-tool-bio-testing.md](module-12-tool-bio-testing.md)

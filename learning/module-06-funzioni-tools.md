@@ -322,5 +322,6 @@ touch /tmp/m06_lab/vuoto.fasta
 ---
 
 ## Prossimo passo
+→ Allenati a memoria con il drill: `./drills/check.sh m06_fasta_lib` (vedi [drills/DRILLS.md](../drills/DRILLS.md))
 → Completa l'esercizio completo: [exercises/ex-06-funzioni-tools.md](exercises/ex-06-funzioni-tools.md)
 → Poi vai a: [module-07-script-pipeline.md](module-07-script-pipeline.md)

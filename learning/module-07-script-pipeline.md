@@ -338,5 +338,6 @@ fi
 ---
 
 ## Prossimo passo
+→ Allenati a memoria con il drill: `./drills/check.sh m07_cli_filter` (vedi [drills/DRILLS.md](../drills/DRILLS.md))
 → Completa l'esercizio completo: [exercises/ex-07-script-pipeline.md](exercises/ex-07-script-pipeline.md)
 → Poi vai a: [module-08-stringhe-sequenze.md](module-08-stringhe-sequenze.md)

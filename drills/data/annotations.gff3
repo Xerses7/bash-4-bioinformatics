@@ -1,0 +1,8 @@
+##gff-version 3
+chr1	RefSeq	gene	1001	2500	.	+	.	ID=g1;Name=BRCA1
+chr1	RefSeq	exon	1001	1300	.	+	.	Parent=g1
+chr1	RefSeq	exon	2001	2500	.	+	.	Parent=g1
+chr2	RefSeq	gene	5001	5800	.	-	.	ID=g2;Name=TP53
+chr2	RefSeq	exon	5001	5400	.	-	.	Parent=g2
+chr7	RefSeq	gene	8001	9200	.	+	.	ID=g3;Name=EGFR
+chr7	RefSeq	exon	8001	8400	.	+	.	Parent=g3

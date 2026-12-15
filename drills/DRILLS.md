@@ -1,4 +1,4 @@
-# BASH Drills — Ripetizione Spaziata (Moduli 1–5)
+# BASH Drills — Ripetizione Spaziata (Moduli 1–12)
 
 Questo spazio è pensato per **memorizzare e interiorizzare** comandi, sintassi e pattern BASH scrivendo ogni script **da zero**, senza guardare `learning/`, con verifica automatica (`shellcheck` + `bats`).
 
@@ -20,7 +20,7 @@ Questo spazio è pensato per **memorizzare e interiorizzare** comandi, sintassi 
    ```bash
    ./drills/check.sh m04_qc_check
    ```
-6. **Aggiorna la tabella** qui sotto (data, tentativi, confidenza `1-3`, prossima revisione) e salva:
+6. **Aggiorna la tabella** qui sotto (data, confidenza `1-3`, prossima revisione) e salva:
    ```bash
    git add drills/DRILLS.md drills/work/
    git commit -m "practice: drill m04_qc_check"
@@ -34,16 +34,23 @@ Questo spazio è pensato per **memorizzare e interiorizzare** comandi, sintassi 
 
 ---
 
-## Registro dei Drill (Moduli 1–5)
+## Registro dei Drill (Moduli 1–12)
 
 | Drill | Modulo | Concetti chiave | Ultima pratica | Confidenza (1–3) | Prossima revisione |
 |---|---|---|---|---|---|
-| `m01_fasta_inspect` | Modulo 1 | `$1`, `grep`, `wc`, header FASTA | — | — | Da fare |
-| `m02_metadata_vars` | Modulo 2 | variabili, `$()`, `basename`, `head`, `cut`/`tr` | — | — | Da fare |
-| `m03_pipe_filter` | Modulo 3 | pipe `\|`, `grep -i`, `tee`, redirect `>`, `wc -l` | — | — | Da fare |
-| `m04_qc_check` | Modulo 4 | `if/elif/else`, `-f`, `-s`, `-lt`, exit code, QC `N` | — | — | Da fare |
-| `m05_batch_loop` | Modulo 5 | `for` su `*.fasta`, TSV, contatori `$(( ))` | — | — | Da fare |
-| `m05_read_accessions` | Modulo 5 | `while IFS= read -r`, righe vuote, prefissi NCBI | — | — | Da fare |
+| `m01_fasta_inspect` | [Modulo 1](../learning/module-01-shell-fasta.md) | `"$1"`, `echo`, `grep`, `wc -l <`, header FASTA | — | — | Da fare |
+| `m02_metadata_vars` | [Modulo 2](../learning/module-02-variabili-metadati.md) | variabili, `$()`, `basename`, `head`, `cut`/`sed` | — | — | Da fare |
+| `m03_pipe_filter` | [Modulo 3](../learning/module-03-io-pipe-filtri.md) | pipe `\|`, `grep -i`, `tee`, redirect `>`, `wc -l` | — | — | Da fare |
+| `m04_qc_check` | [Modulo 4](../learning/module-04-condizionali-qc.md) | `if/elif/else`, `-f`, `-s`, `-lt`, `${2:-1}`, exit code, QC `N` | — | — | Da fare |
+| `m05_batch_loop` | [Modulo 5](../learning/module-05-loop-batch.md) | `for` su `*.fasta`, TSV, contatori `$(( ))` | — | — | Da fare |
+| `m05_read_accessions` | [Modulo 5](../learning/module-05-loop-batch.md) | `while IFS= read -r`, righe vuote, `[[ == NM_* ]]` | — | — | Da fare |
+| `m06_fasta_lib` | [Modulo 6](../learning/module-06-funzioni-tools.md) | funzioni, `local`, `return` vs `echo`, `source` | — | — | Da fare |
+| `m07_cli_filter` | [Modulo 7](../learning/module-07-script-pipeline.md) | `getopts`, `case`, `shift`, `usage()`, `exec >`, exit `0/1/2` | — | — | Da fare |
+| `m08_seq_analysis` | [Modulo 8](../learning/module-08-stringhe-sequenze.md) | `${var^^}`, `${var//-/}`, `${#seq}`, GC%, reverse complement | — | — | Da fare |
+| `m09_parse_formats` | [Modulo 9](../learning/module-09-grep-sed-awk-formati.md) | `awk -F'\t'`, `grep -oE`, `sed`, `sort -u`, `comm -12` | — | — | Da fare |
+| `m10_safe_pipeline` | [Modulo 10](../learning/module-10-best-practice-pipeline.md) | `set -euo pipefail`, `mktemp -d`, `trap EXIT`, logging | — | — | Da fare |
+| `m11_fastq_qc` | [Modulo 11](../learning/module-11-compressi-find-fastq.md) | `find -print0`, `gzip -dc`, FASTQ 4 righe, paired-end QC | — | — | Da fare |
+| `m12_bio_extract` | [Modulo 12](../learning/module-12-tool-bio-testing.md) | `command -v`, `samtools faidx`, `bedtools getfasta`, `seqkit` | — | — | Da fare |
 
 ---
 
@@ -67,9 +74,9 @@ Per inizializzare tutti i file di lavoro in `drills/work/`:
 ## Comandi utili
 
 ```bash
-./drills/reset.sh --list             # Elenca tutti i drill
+./drills/reset.sh --list             # Elenca tutti i 13 drill (Moduli 1–12)
 ./drills/reset.sh --all              # Inizializza/azzera tutti i drill
-./drills/reset.sh m03_pipe_filter    # Azzera un singolo drill
-./drills/check.sh m03_pipe_filter    # Linta + testa un singolo drill
+./drills/reset.sh m08_seq_analysis   # Azzera un singolo drill
+./drills/check.sh m08_seq_analysis   # Linta + testa un singolo drill
 ./drills/check.sh --all              # Linta + testa tutti i drill
 ```

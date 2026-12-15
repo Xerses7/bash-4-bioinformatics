@@ -446,5 +446,6 @@ exit 0
 ---
 
 ## Prossimo passo
+→ Allenati a memoria con il drill: `./drills/check.sh m10_safe_pipeline` (vedi [drills/DRILLS.md](../drills/DRILLS.md))
 → Completa l'esercizio completo: [exercises/ex-10-best-practice-pipeline.md](exercises/ex-10-best-practice-pipeline.md)
 → Poi vai a: [module-11-compressi-find-fastq.md](module-11-compressi-find-fastq.md)

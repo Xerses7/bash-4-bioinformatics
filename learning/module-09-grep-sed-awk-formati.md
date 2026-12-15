@@ -367,5 +367,6 @@ EOF
 ---
 
 ## Prossimo passo
+→ Allenati a memoria con il drill: `./drills/check.sh m09_parse_formats` (vedi [drills/DRILLS.md](../drills/DRILLS.md))
 → Completa l'esercizio completo: [exercises/ex-09-grep-sed-awk-formati.md](exercises/ex-09-grep-sed-awk-formati.md)
 → Poi vai a: [module-10-best-practice-pipeline.md](module-10-best-practice-pipeline.md)
