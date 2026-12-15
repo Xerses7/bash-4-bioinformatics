@@ -1,0 +1,12 @@
+* text=auto
+*.sh text eol=lf
+*.bats text eol=lf
+*.fasta text eol=lf
+*.fa text eol=lf
+*.fna text eol=lf
+*.faa text eol=lf
+*.tsv text eol=lf
+*.bed text eol=lf
+*.gff3 text eol=lf
+*.txt text eol=lf
+*.md text eol=lf
