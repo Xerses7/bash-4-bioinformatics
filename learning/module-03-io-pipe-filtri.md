@@ -250,5 +250,6 @@ EOF
 ---
 
 ## Prossimo passo
+→ Allenati a memoria con il drill: `./drills/check.sh m03_pipe_filter` (vedi [drills/DRILLS.md](../drills/DRILLS.md))
 → Completa l'esercizio completo: [exercises/ex-03-io-pipe-filtri.md](exercises/ex-03-io-pipe-filtri.md)
 → Poi vai a: [module-04-condizionali-qc.md](module-04-condizionali-qc.md)

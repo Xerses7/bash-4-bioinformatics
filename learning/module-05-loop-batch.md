@@ -260,6 +260,26 @@ while IFS= read -r accession; do
 done < lista_accession.txt
 ```
 
+Puoi combinare `while read` con il **pattern matching su prefissi** di `[[ ... ]]` (`NM_*`, `NP_*`, `NC_*`) per classificare automaticamente ogni accession:
+
+```bash
+while IFS= read -r accession; do
+    [ -z "$accession" ] && continue
+    if [[ "$accession" == NM_* ]]; then
+        tipo="mRNA"
+    elif [[ "$accession" == NP_* ]]; then
+        tipo="proteina"
+    elif [[ "$accession" == NC_* ]]; then
+        tipo="cromosoma"
+    else
+        tipo="altro"
+    fi
+    printf "%s\t%s\n" "$accession" "$tipo"
+done < lista_accession.txt
+```
+
+Dentro `[[ ... ]]`, l'asterisco `*` a destra di `==` (non quotato) corrisponde a "qualsiasi testo successivo": quindi `NM_*` è vero per tutte le stringhe che **iniziano con `NM_`**.
+
 ### `$(( ))` e `(( ))` per l'aritmetica
 
 Nei loop hai spesso bisogno di contatori o somme cumulative:
@@ -283,6 +303,7 @@ echo $(( 100 * ok / totale ))     # percentuale intera
 | `for ... in ...; do ... done` | `*.fasta`, `{1..5}`, `(( i=0; i<5; i++ ))` | Ripete un blocco su liste, glob, intervalli o contatori | [GNU Bash — Looping Constructs](https://www.gnu.org/software/bash/manual/html_node/Looping-Constructs.html) |
 | `while ...; do ... done` | `while IFS= read -r riga; do ... done < file` | Ripete finché la condizione è vera; pattern sicuro per leggere file | [GNU Bash — `while`](https://www.gnu.org/software/bash/manual/html_node/Looping-Constructs.html#index-while) |
 | `read` | `-r` (raw, non interpreta `\`), `IFS=` (preserva spazi) | Legge una riga da `stdin` in una o più variabili | [GNU Bash — `read`](https://www.gnu.org/software/bash/manual/html_node/Bash-Builtins.html#index-read) |
+| `[[ "$s" == PRE_* ]]` | `NM_*`, `NP_*`, `NC_*` | Verifica se una stringa inizia con un prefisso (pattern matching) | [GNU Bash — Pattern Matching](https://www.gnu.org/software/bash/manual/html_node/Pattern-Matching.html) |
 | `break` / `continue` | — | `break` esce dal loop; `continue` salta alla prossima iterazione | [GNU Bash — Bourne Shell Builtins](https://www.gnu.org/software/bash/manual/html_node/Bourne-Shell-Builtins.html) |
 | `printf` | `printf "%s\t%s\n" "$a" "$b"` | Stampa testo formattato (tab `\t`, newline `\n`) in modo portabile | [GNU Bash — `printf`](https://www.gnu.org/software/bash/manual/html_node/Bash-Builtins.html#index-printf) |
 | `tr` | `-d '\n\r '` (elimina i caratteri specificati) | Traduce o elimina caratteri da `stdin` | [GNU Coreutils — `tr`](https://www.gnu.org/software/coreutils/manual/html_node/tr-invocation.html) |
@@ -350,5 +371,6 @@ printf "NM_007294.4\n\nNP_000537.3\nNC_000017.11\n" > /tmp/m05_lab/lista.txt
 ---
 
 ## Prossimo passo
+→ Allenati a memoria con i drill: `./drills/check.sh m05_batch_loop` e `./drills/check.sh m05_read_accessions` (vedi [drills/DRILLS.md](../drills/DRILLS.md))
 → Completa l'esercizio completo: [exercises/ex-05-loop-batch.md](exercises/ex-05-loop-batch.md)
 → Poi vai a: [module-06-funzioni-tools.md](module-06-funzioni-tools.md)

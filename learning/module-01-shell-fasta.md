@@ -68,8 +68,36 @@ head -n 5 sequenze.fasta          # prime 5 righe (forma breve: head -5)
 tail -n 5 sequenze.fasta          # ultime 5 righe (forma breve: tail -5)
 less sequenze.fasta               # sfoglia interattivamente (frecce, /testo per cercare, q per uscire)
 wc -l sequenze.fasta              # conta le righe totali (-w parole, -c byte)
+wc -l < sequenze.fasta            # conta le righe stampando SOLO il numero (senza il nome file)
 file sequenze.fasta               # identifica il tipo di file (testo ASCII, gzip, binario...)
 ```
+
+### Scrivere uno script e leggere un file passato come argomento (`$1`)
+
+Quando metti più comandi in un file `.sh` per ripeterli su file FASTA diversi senza riscriverli ogni volta, passi il file **come argomento** sulla riga di comando:
+
+```bash
+bash ispeziona.sh sequenze.fasta
+# oppure, dopo chmod +x ispeziona.sh:
+./ispeziona.sh sequenze.fasta
+```
+
+Dentro lo script, **`"$1"`** rappresenta il **primo argomento** passato al comando (in questo caso `sequenze.fasta`). Mettilo sempre tra virgolette doppie (`"$1"`) così funziona anche se il percorso contiene spazi:
+
+```bash
+#!/usr/bin/env bash
+# ispeziona.sh — esempio: bash ispeziona.sh sequenze.fasta
+
+echo "File ricevuto: $1"
+echo "Sequenze: $(grep -c "^>" "$1")"
+echo "Righe totali: $(wc -l < "$1")"
+grep "^>" "$1"
+```
+
+- `#!/usr/bin/env bash` (*shebang*): dice al sistema di eseguire lo script con BASH.
+- `echo "testo"`: stampa una riga di testo su schermo.
+- `$(comando)`: esegue il comando tra parentesi e inserisce il suo risultato dentro la stringa di `echo` (approfondiremo variabili e `$(...)` nel [Modulo 2](module-02-variabili-metadati.md)).
+- `wc -l < "$1"`: il simbolo `<` passa il file come input a `wc` così viene stampato **solo il numero** (es. `11`) invece di `11 sequenze.fasta`.
 
 ### Consultare la documentazione dal terminale
 
@@ -187,9 +215,11 @@ Un file con molte `N` nelle sequenze è spesso sintomo di sequenziamento di bass
 | `head` | `-n N` (prime `N` righe, default 10) | Stampa l'inizio di un file | [GNU Coreutils — `head`](https://www.gnu.org/software/coreutils/manual/html_node/head-invocation.html) |
 | `tail` | `-n N` (ultime `N` righe, default 10) | Stampa la fine di un file | [GNU Coreutils — `tail`](https://www.gnu.org/software/coreutils/manual/html_node/tail-invocation.html) |
 | `less` | `/pattern` (cerca), `q` (esci) | Paginatore interattivo per file grandi | [GNU `less` Manual](https://greenwoodsoftware.com/less/faq.html) |
-| `wc` | `-l` (righe), `-w` (parole), `-c` (byte) | Conta righe, parole o byte di un file | [GNU Coreutils — `wc`](https://www.gnu.org/software/coreutils/manual/html_node/wc-invocation.html) |
+| `wc` | `-l` (righe), `-l < file` (solo numero), `-w` (parole), `-c` (byte) | Conta righe, parole o byte di un file | [GNU Coreutils — `wc`](https://www.gnu.org/software/coreutils/manual/html_node/wc-invocation.html) |
 | `file` | — | Rileva il formato reale di un file (testo, gzip, binario) | [`file(1)` Linux Man Page](https://man7.org/linux/man-pages/man1/file.1.html) |
 | `grep` | `-c` (conta righe corrispondenti) | Cerca righe che corrispondono a un pattern | [GNU Grep Manual](https://www.gnu.org/software/grep/manual/html_node/Command_002dline-Options.html) |
+| `echo` | `echo "testo $1"` | Stampa testo (e valori espansi) su stdout | [GNU Bash — `echo`](https://www.gnu.org/software/bash/manual/html_node/Bash-Builtins.html#index-echo) |
+| `"$1"` / `$(cmd)` | `bash script.sh file.fasta` | Legge il primo argomento passato allo script / inserisce l'output di un comando | [GNU Bash — Positional Parameters](https://www.gnu.org/software/bash/manual/html_node/Positional-Parameters.html) |
 | `man` / `help` / `which` | `--help` | Consultano manuali di sistema, built-in e percorsi comandi | [GNU Bash — `help`](https://www.gnu.org/software/bash/manual/html_node/Bash-Builtins.html#index-help) |
 
 ---
@@ -257,5 +287,6 @@ EOF
 ---
 
 ## Prossimo passo
+→ Allenati a memoria con il drill: `./drills/check.sh m01_fasta_inspect` (vedi [drills/DRILLS.md](../drills/DRILLS.md))
 → Completa l'esercizio completo: [exercises/ex-01-shell-fasta.md](exercises/ex-01-shell-fasta.md)
 → Poi vai a: [module-02-variabili-metadati.md](module-02-variabili-metadati.md)
