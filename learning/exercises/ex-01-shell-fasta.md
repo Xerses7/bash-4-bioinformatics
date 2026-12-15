@@ -94,3 +94,11 @@ Risultati attesi:
 - Righe totali: 9 (4 header + 4 righe di sequenza + 1 riga vuota finale)
 
 </details>
+
+---
+
+## Documentazione utile
+
+- [GNU Coreutils — `ls`, `mkdir`, `mv`, `head`, `wc`](https://www.gnu.org/software/coreutils/manual/coreutils.html)
+- [GNU Grep Manual](https://www.gnu.org/software/grep/manual/grep.html)
+- [NCBI FASTA Format Specification](https://www.ncbi.nlm.nih.gov/genbank/fastaformat/)

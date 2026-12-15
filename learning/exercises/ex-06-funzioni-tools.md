@@ -193,3 +193,11 @@ echo "Validi: $validi  |  Non validi: $non_validi"
 - Contatori `validi` e `non_validi` con `(( ))`
 
 </details>
+
+---
+
+## Documentazione utile
+
+- [GNU Bash — Shell Functions (`local`, `return`, `source`)](https://www.gnu.org/software/bash/manual/html_node/Shell-Functions.html)
+- [ShellCheck Wiki — SC2155 (Declare and assign separately)](https://www.shellcheck.net/wiki/SC2155)
+- [GNU Coreutils — `tr` & `wc`](https://www.gnu.org/software/coreutils/manual/coreutils.html)

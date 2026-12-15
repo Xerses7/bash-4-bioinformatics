@@ -1,10 +1,10 @@
 # Modulo 6: Funzioni | Strumenti riutilizzabili per sequenze
 
 ## Obiettivo
-Imparare a definire e usare funzioni BASH per incapsulare operazioni ripetute, e costruire una libreria di strumenti riutilizzabili per analizzare file FASTA.
+Imparare a definire, strutturare e importare funzioni BASH per incapsulare operazioni ripetute, e costruire una libreria `fasta_lib.sh` riutilizzabile per analizzare file FASTA.
 
 ## Prerequisiti
-- Moduli 1–5: comandi base, variabili, I/O, pipe, condizionali, loop
+- [Moduli 1–5](module-05-loop-batch.md): comandi base, variabili, I/O, pipe, condizionali, loop
 
 ---
 
@@ -20,7 +20,7 @@ nome_funzione() {
 }
 ```
 
-Oppure con la sintassi esplicita (equivalente):
+Oppure con la parola chiave `function` (solo BASH; la forma `nome() { ... }` sopra è portabile POSIX e preferita):
 
 ```bash
 function nome_funzione {
@@ -28,40 +28,38 @@ function nome_funzione {
 }
 ```
 
-La funzione deve essere **definita prima** di essere chiamata. Puoi chiamarla come un qualsiasi comando:
+La funzione deve essere **definita prima** di essere chiamata. Poi si invoca esattamente come qualsiasi comando:
 
 ```bash
 saluta() {
     echo "Ciao, mondo!"
 }
 
-saluta   # chiamata
+saluta   # chiamata (senza parentesi!)
 ```
 
 ---
 
 ### Argomenti di una funzione
 
-All'interno di una funzione, gli argomenti si leggono con `$1`, `$2`, ecc. — esattamente come gli argomenti di uno script.
+Dentro una funzione, `$1`, `$2`, `$#`, `$@` si riferiscono agli **argomenti della funzione** (non a quelli dello script principale):
 
 ```bash
 saluta_specie() {
-    echo "Analisi di: $1"
+    echo "Analisi di: $1 (argomenti ricevuti: $#)"
 }
 
 saluta_specie "Homo sapiens"
 saluta_specie "Mus musculus"
 ```
 
-`$#` dentro la funzione conta gli argomenti passati alla funzione (non allo script).
-
 ---
 
-### Valori di ritorno
+### Valori di ritorno: `return` vs `echo`
 
-BASH distingue due concetti:
+BASH distingue nettamente due concetti:
 
-**1. Exit code** — un numero intero (0 = successo, ≠ 0 = errore). Si imposta con `return`:
+**1. Exit code (`return`)** — un intero tra `0` e `255` (`0` = successo/vero, `≠ 0` = errore/falso):
 
 ```bash
 file_valido() {
@@ -73,7 +71,7 @@ if file_valido "sequenze.fasta"; then
 fi
 ```
 
-**2. Output di testo** — si usa `echo` dentro la funzione e si cattura con `$()`:
+**2. Output di dati (`echo` / `printf`)** — stampa su `stdout` e viene catturato con `$(...)`:
 
 ```bash
 conta_sequenze() {
@@ -84,23 +82,23 @@ n=$(conta_sequenze "sequenze.fasta")
 echo "Trovate $n sequenze"
 ```
 
-Questa è la distinzione più importante: `return` è per il codice di uscita, `echo` è per i dati.
+> **Regola chiave:** `return` serve per l'esito (`0`/`1`), `echo`/`printf` serve per i dati, e `>&2` serve per gli errori!
 
 ---
 
-### Scope delle variabili
+### Scope delle variabili e `local`
 
-Per default, le variabili in BASH sono **globali**. Una variabile creata dentro una funzione è visibile fuori:
+Per default in BASH tutte le variabili sono **globali** — una variabile assegnata dentro una funzione sovrascrive o crea variabili globali:
 
 ```bash
 imposta() {
     risultato="42"
 }
 imposta
-echo "$risultato"   # stampa 42
+echo "$risultato"   # stampa 42 (globale!)
 ```
 
-Per limitare una variabile alla funzione, usa `local`:
+Usa sempre `local` per confinare una variabile alla funzione:
 
 ```bash
 calcola() {
@@ -108,60 +106,44 @@ calcola() {
     echo $(( temp * 2 ))
 }
 calcola
-echo "$temp"   # stringa vuota — temp non esiste qui
+echo "${temp:-non definita}"   # non definita
 ```
 
-**Regola pratica:** usa sempre `local` per le variabili interne alle funzioni. Eviti effetti collaterali difficili da trovare.
+> **Best practice (`ShellCheck SC2155`):** quando assegni con `$(...)`, dichiara `local` su una riga separata (`local n; n=$(...)`). Scrivere `local n=$(comando)` maschera l'exit code di `comando`, perché `local` restituisce sempre `0`!
 
 ---
 
-### Funzioni che restituiscono più valori
+### Funzioni che restituiscono più valori e here-string (`<<<`)
 
-BASH non ha un modo diretto per restituire più di un valore. Le strategie comuni sono:
-
-**Stampare valori separati** e catturarli con `read`:
+BASH non restituisce tuple native. La strategia più pulita è stampare valori separati su `stdout` e spacchettarli con `read` e una **here-string** `<<<` (che passa una stringa come `stdin` al comando):
 
 ```bash
 statistiche() {
     local file="$1"
-    local n_seq=$(grep -c "^>" "$file")
-    local n_char=$(grep -v "^>" "$file" | tr -d '\n' | wc -c)
+    local n_seq n_char
+    n_seq=$(grep -c "^>" "$file")
+    n_char=$(grep -v "^>" "$file" | tr -d '\n\r ' | wc -c)
     echo "$n_seq $n_char"
 }
 
-read n_seq n_char <<< "$(statistiche sequenze.fasta)"
+read -r n_seq n_char <<< "$(statistiche sequenze.fasta)"
 echo "Sequenze: $n_seq, Caratteri: $n_char"
-```
-
-**Usare variabili globali nominate** (meno elegante, ma semplice):
-
-```bash
-_n_seq=0
-_n_char=0
-
-statistiche() {
-    _n_seq=$(grep -c "^>" "$1")
-    _n_char=$(grep -v "^>" "$1" | tr -d '\n' | wc -c)
-}
-
-statistiche sequenze.fasta
-echo "Sequenze: $_n_seq, Caratteri: $_n_char"
 ```
 
 ---
 
-### Sourcing: condividere funzioni tra script
+### Sourcing: condividere funzioni tra script (`source` / `.`)
 
-Se hai un file di funzioni (es. `lib.sh`), puoi importarlo in altri script con `source`:
+Puoi raccogliere le tue funzioni in una libreria (es. `fasta_lib.sh`) e caricarla in qualsiasi script con `source` (o il suo sinonimo POSIX `.`):
 
 ```bash
-source ./lib.sh   # carica le funzioni definite in lib.sh
-# oppure: . ./lib.sh   (equivalente)
+source ./fasta_lib.sh   # esegue fasta_lib.sh nella shell corrente, caricando le funzioni
+# equivalente POSIX: . ./fasta_lib.sh
 
-conta_sequenze "sequenze.fasta"   # funzione definita in lib.sh
+conta_sequenze "sequenze.fasta"
 ```
 
-Questo ti permette di costruire una libreria riutilizzabile.
+> **Differenza tra `bash fasta_lib.sh` e `source ./fasta_lib.sh`:** `bash` apre una subshell che muore subito (le funzioni spariscono); `source` le carica nella shell **corrente**.
 
 ---
 
@@ -169,72 +151,56 @@ Questo ti permette di costruire una libreria riutilizzabile.
 
 ### Perché le funzioni in bioinformatica?
 
-In una pipeline reale, le stesse operazioni si ripetono decine di volte: contare le sequenze, validare il formato, calcolare la lunghezza media. Scriverle come funzioni in un file `fasta_lib.sh` ti dà:
-
-- Codice leggibile (un nome descrittivo invece di un comando criptico)
-- Riusabilità (importi la libreria in ogni script)
-- Manutenibilità (correggi il bug in un posto solo)
+In una pipeline reale, le stesse operazioni si ripetono in decine di script: contare sequenze, validare FASTA, estrarre header, calcolare lunghezze. Incapsularle in `fasta_lib.sh` ti dà:
+- **Leggibilità:** `if valida_fasta "$file"` è molto più chiaro di 5 `if` ripetuti
+- **Riusabilità:** importi la libreria ovunque con `source`
+- **Manutenibilità:** se correggi un bug (es. gestione `\r` di Windows), lo risolvi in un solo posto
 
 ### Costruire `fasta_lib.sh`
 
 ```bash
-#!/bin/bash
-# fasta_lib.sh — libreria di funzioni per file FASTA
+#!/usr/bin/env bash
+# fasta_lib.sh — libreria di funzioni riutilizzabili per file FASTA
 
 # Conta le sequenze in un file FASTA
-# Argomento: $1 = percorso del file
-# Output: numero intero su stdout
 conta_sequenze() {
     grep -c "^>" "$1"
 }
 
-# Verifica che un file sia un FASTA valido (non vuoto, ha header)
-# Argomento: $1 = percorso del file
+# Verifica che un file sia un FASTA valido (esiste, non vuoto, almeno un header)
 # Return: 0 = valido, 1 = invalido
 valida_fasta() {
     local file="$1"
-    if [ ! -f "$file" ]; then
-        return 1
-    fi
-    if [ ! -s "$file" ]; then
-        return 1
-    fi
-    if ! grep -q "^>" "$file"; then
-        return 1
-    fi
+    [ -f "$file" ] || return 1
+    [ -s "$file" ] || return 1
+    grep -q "^>" "$file" || return 1
     return 0
 }
 
-# Estrae tutti gli header di un file FASTA (senza il carattere >)
-# Argomento: $1 = percorso del file
-# Output: un header per riga su stdout
+# Estrae tutti gli header di un file FASTA senza il carattere '>' iniziale
 estrai_header() {
     grep "^>" "$1" | sed 's/^>//'
 }
 
-# Calcola la lunghezza totale delle sequenze (bp)
-# Argomento: $1 = percorso del file
-# Output: numero intero su stdout
+# Calcola la lunghezza totale delle sequenze in bp (rimuovendo newline e spazi)
 lunghezza_totale() {
-    grep -v "^>" "$1" | tr -d '\n[:space:]' | wc -c
+    grep -v "^>" "$1" | tr -d '[:space:]' | wc -c
 }
 
-# Calcola la lunghezza media delle sequenze
-# Argomento: $1 = percorso del file
-# Output: numero intero (divisione intera) su stdout
+# Calcola la lunghezza media intera delle sequenze
 lunghezza_media() {
     local file="$1"
-    local n=$(conta_sequenze "$file")
-    local tot=$(lunghezza_totale "$file")
+    local n tot
+    n=$(conta_sequenze "$file")
+    tot=$(lunghezza_totale "$file")
     if [ "$n" -eq 0 ]; then
         echo 0
-        return
+        return 0
     fi
     echo $(( tot / n ))
 }
 
 # Stampa un report compatto di un file FASTA
-# Argomento: $1 = percorso del file
 report_fasta() {
     local file="$1"
     echo "File:            $file"
@@ -249,25 +215,28 @@ report_fasta() {
 }
 ```
 
+> **Nota su `tr -d '[:space:]'`:** la classe di caratteri POSIX `[:space:]` rimuove in un colpo solo newline `\n`, carriage return `\r` (file Windows), spazi e tabulazioni.
+
 ### Usare la libreria in uno script
 
 ```bash
-#!/bin/bash
+#!/usr/bin/env bash
 source ./fasta_lib.sh
 
 for file in data/*.fasta; do
+    [ -e "$file" ] || continue
     if valida_fasta "$file"; then
         n=$(conta_sequenze "$file")
         echo "OK: $(basename "$file") — $n sequenze"
     else
-        echo "FAIL: $(basename "$file") — file non valido"
+        echo "FAIL: $(basename "$file") — file non valido" >&2
     fi
 done
 ```
 
-### Pattern avanzato: funzione con validazione degli argomenti
+### Validare gli argomenti dentro le funzioni
 
-Nelle librerie reali, le funzioni controllano sempre i propri argomenti:
+Nelle librerie professionali, ogni funzione valida i propri input e scrive gli errori su **`stderr` (`>&2`)**, così chi usa `n=$(conta_sequenze ...)` non mischia mai errori e dati:
 
 ```bash
 conta_sequenze() {
@@ -283,27 +252,75 @@ conta_sequenze() {
 }
 ```
 
-L'output degli errori va su **stderr** (`>&2`), non su stdout — così chi cattura l'output con `$()` non riceve i messaggi di errore mescolati ai dati.
+---
+
+## Riferimento rapido dei comandi
+
+| Comando / Costrutto | Flag / Sintassi usata | Cosa fa | Documentazione ufficiale |
+|---|---|---|---|
+| `nome() { ... }` | — | Definisce una funzione BASH richiamabile come comando | [GNU Bash — Shell Functions](https://www.gnu.org/software/bash/manual/html_node/Shell-Functions.html) |
+| `return` | `return 0`, `return 1` | Termina la funzione restituendo un exit code (0–255) | [GNU Bash — `return`](https://www.gnu.org/software/bash/manual/html_node/Bourne-Shell-Builtins.html#index-return) |
+| `local` | `local var; var=$(...)` | Limita lo scope della variabile alla funzione corrente | [GNU Bash — `local`](https://www.gnu.org/software/bash/manual/html_node/Bash-Builtins.html#index-local) |
+| `source` / `.` | `source ./lib.sh` | Carica ed esegue uno script nella shell corrente | [GNU Bash — `source`](https://www.gnu.org/software/bash/manual/html_node/Bash-Builtins.html#index-source) |
+| `<<<` (Here String) | `read -r a b <<< "$out"` | Passa una stringa espansa come `stdin` a un comando | [GNU Bash — Here Strings](https://www.gnu.org/software/bash/manual/html_node/Redirections.html#Here-Strings) |
+| `>&2` | `echo "Err" >&2` | Reindirizza lo `stdout` di un comando su `stderr` | [GNU Bash — Duplicating File Descriptors](https://www.gnu.org/software/bash/manual/html_node/Redirections.html#Duplicating-File-Descriptors) |
+| `grep` | `-c`, `-q` (silenzioso), `-v` (invertito) | Conta, verifica o esclude gli header FASTA | [GNU Grep Manual](https://www.gnu.org/software/grep/manual/grep.html) |
+| `sed` | `'s/^>//'` | Rimuove il prefisso `>` dagli header | [GNU Sed Manual](https://www.gnu.org/software/sed/manual/sed.html) |
+| `tr` | `-d '[:space:]'` | Elimina tutti gli spazi bianchi (`\n`, `\r`, spazi, tab) | [GNU Coreutils — `tr`](https://www.gnu.org/software/coreutils/manual/html_node/tr-invocation.html) |
+| `wc` | `-c` (byte/caratteri) | Conta i caratteri totali della sequenza | [GNU Coreutils — `wc`](https://www.gnu.org/software/coreutils/manual/html_node/wc-invocation.html) |
+
+---
+
+## Esercizi rapidi (in lezione)
+
+**Setup rapido:**
+```bash
+mkdir -p /tmp/m06_lab
+printf ">S1 geneA\nATGCATGCAT\n>S2 geneB\nGGGCCCAAATTTGGGCCCAA\n" > /tmp/m06_lab/test.fasta
+touch /tmp/m06_lab/vuoto.fasta
+```
+
+1. **Testa lo scope con e senza `local`:** scrivi due funzioni nel terminale (`f_glob` che imposta `x=10` senza `local`, e `f_loc` che imposta `local y=20`), chiamale e stampa `"$x"` e `"$y"` fuori dalle funzioni.
+2. **Funzione booleana (`return 0`/`1`):** scrivi una funzione `ha_basi_n()` che riceve un file FASTA in `$1` e restituisce `0` se le sequenze (non gli header!) contengono almeno una `N`/`n`, oppure `1` altrimenti. Usala in un `if ha_basi_n ...; then ... fi`.
+3. **Sourcing in pratica:** salva due funzioni (`conta_sequenze` e `estrai_id` che estrae solo la prima parola di ogni header senza `>`) in `/tmp/m06_lab/mia_lib.sh`, poi caricala nella shell con `source /tmp/m06_lab/mia_lib.sh` e invoca entrambe su `/tmp/m06_lab/test.fasta`.
+4. **Errori su `stderr`:** aggiungi a `conta_sequenze` un controllo `if [ ! -f "$1" ]` che stampi un errore su `>&2` e faccia `return 1`, poi testa `n=$(conta_sequenze /tmp/non_esiste.fasta)` e controlla sia `$?` sia il contenuto di `"$n"`.
+
+<details>
+<summary>Suggerimenti per gli esercizi rapidi</summary>
+
+- **2:** `grep -v "^>" "$1" | grep -qi "N"` restituisce già exit code `0` se trova `N` e `1` altrimenti!
+- **3:** `estrai_id` può combinare `grep "^>" "$1" | sed 's/^>//' | cut -d' ' -f1`.
+- **4:** se l'errore va su `>&2`, la variabile `"$n"` resta vuota invece di contenere il testo dell'errore.
+
+</details>
 
 ---
 
 ## Key Takeaways
 
 **BASH:**
-- `nome() { ... }` — definisce una funzione; `$1`, `$2` sono i suoi argomenti
-- `return N` — imposta l'exit code; `echo` restituisce dati testuali
-- `local var=valore` — variabile locale alla funzione; usala sempre per evitare side effect
-- `source file.sh` — importa funzioni da un altro file
-- Gli errori vanno su stderr con `>&2`, i dati su stdout
+- `nome() { ... }` definisce una funzione; `$1`, `$2`, `$#`, `$@` sono i suoi argomenti locali
+- `return N` imposta l'exit code (`0`/`1`); `echo`/`printf` restituisce dati; `>&2` stampa errori
+- `local var; var=$(...)` evita effetti collaterali globali e preserva l'exit code (SC2155)
+- `source ./lib.sh` (o `. ./lib.sh`) carica una libreria di funzioni nella shell corrente
+- `read -r a b <<< "$(func)"` permette di catturare più valori restituiti da una funzione
 
 **Bioinformatica:**
-- Incapsulare operazioni FASTA in funzioni (`conta_sequenze`, `valida_fasta`, `estrai_header`) rende le pipeline leggibili e manutenibili
-- Una `fasta_lib.sh` condivisa tra script evita la duplicazione del codice
-- Le funzioni di validazione con `return 0/1` si integrano perfettamente con `if` e `&&`
-- La lunghezza media si calcola con aritmetica intera BASH; per i decimali, delega ad `awk`
+- Una libreria `fasta_lib.sh` (`conta_sequenze`, `valida_fasta`, `estrai_header`, `lunghezza_totale`) elimina la duplicazione nelle pipeline
+- Le funzioni predicato (`valida_fasta`, `ha_basi_n`) con `return 0/1` si integrano naturalmente con `if` e `&&`
+- `tr -d '[:space:]'` pulisce in modo affidabile sia `\n` (Linux) sia `\r\n` (Windows) prima del conteggio `bp`
+
+---
+
+## Documentazione e approfondimenti
+
+- [GNU Bash Reference Manual — Shell Functions](https://www.gnu.org/software/bash/manual/html_node/Shell-Functions.html)
+- [ShellCheck Wiki — SC2155 (Declare and assign separately to avoid masking return values)](https://www.shellcheck.net/wiki/SC2155)
+- [ShellCheck Wiki — SC2034 & SC1091 (`source` e librerie esterne)](https://www.shellcheck.net/wiki/SC1091)
+- Nel terminale: `help function`, `help local`, `help return`, `help source`
 
 ---
 
 ## Prossimo passo
-→ Completa l'esercizio: [exercises/ex-06-funzioni-tools.md](exercises/ex-06-funzioni-tools.md)
+→ Completa l'esercizio completo: [exercises/ex-06-funzioni-tools.md](exercises/ex-06-funzioni-tools.md)
 → Poi vai a: [module-07-script-pipeline.md](module-07-script-pipeline.md)

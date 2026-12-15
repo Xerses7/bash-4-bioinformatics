@@ -120,3 +120,11 @@ echo "Output:      $output"
 ```
 
 </details>
+
+---
+
+## Documentazione utile
+
+- [GNU Bash — Shell Parameters & Command Substitution](https://www.gnu.org/software/bash/manual/html_node/Command-Substitution.html)
+- [GNU Coreutils — `basename`, `cut`, `date`](https://www.gnu.org/software/coreutils/manual/coreutils.html)
+- [NCBI RefSeq Accession Prefixes](https://www.ncbi.nlm.nih.gov/books/NBK21091/table/ch18.T.refseq_accession_numbers_and_mole/)

@@ -143,3 +143,11 @@ echo "QC SUPERATO: $n sequenze valide in $file"
 ```
 
 </details>
+
+---
+
+## Documentazione utile
+
+- [GNU Bash — Conditional Expressions (`-f`, `-s`, `-lt`, ...)](https://www.gnu.org/software/bash/manual/html_node/Bash-Conditional-Expressions.html)
+- [GNU Bash — Exit Status](https://www.gnu.org/software/bash/manual/html_node/Exit-Status.html)
+- [GNU Grep — Matching Control (`-v`, `-c`, `-q`)](https://www.gnu.org/software/grep/manual/html_node/Matching-Control.html)
