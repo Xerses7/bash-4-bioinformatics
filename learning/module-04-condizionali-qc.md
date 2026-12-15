@@ -106,6 +106,17 @@ Il QC minimo su un file FASTA include:
 4. Il numero di sequenze raggiunge la soglia minima?
 5. Ci sono righe di sequenza con caratteri ambigui (`N`, `X`)?
 
+### Argomenti opzionali con valore di default (`${2:-1}`)
+
+Quando uno script accetta un argomento opzionale (es. una soglia minima di sequenze), puoi assegnargli un **valore di default** con `${variabile:-default}`:
+
+```bash
+input="${1:-sequenze.fasta}"   # usa $1 se passato e non vuoto, altrimenti "sequenze.fasta"
+min_seq="${2:-1}"              # usa $2 se passato e non vuoto, altrimenti 1
+```
+
+Così sia `bash qc.sh file.fasta` (usa `min_seq=1`) sia `bash qc.sh file.fasta 5` (usa `min_seq=5`) funzionano senza errori.
+
 ### Uno script di QC basilare
 
 ```bash
@@ -198,6 +209,7 @@ Usare prefissi coerenti (`ERRORE:` / `ATTENZIONE:` o `ERROR` / `WARN`) rende i l
 | `&&` / `\|\|` | `cmd1 && cmd2`, `cmd1 \|\| cmd2` | Operatori logici short-circuit (AND / OR sugli exit code) | [GNU Bash — Lists of Commands](https://www.gnu.org/software/bash/manual/html_node/Lists.html) |
 | `exit` | `exit 0` (OK), `exit 1` (errore) | Termina lo script restituendo l'exit code indicato | [GNU Bash — `exit`](https://www.gnu.org/software/bash/manual/html_node/Bourne-Shell-Builtins.html#index-exit) |
 | `grep` | `-v` (inverte match), `-c` (conta), `-i` (case-insensitive), `-q` (silenzioso, solo exit code) | Filtra o verifica pattern senza/con output | [GNU Grep Manual](https://www.gnu.org/software/grep/manual/html_node/Matching-Control.html) |
+| `${N:-default}` | `min_seq="${2:-1}"` | Usa l'argomento `$N` se passato, altrimenti il valore di default | [GNU Bash — Shell Parameter Expansion](https://www.gnu.org/software/bash/manual/html_node/Shell-Parameter-Expansion.html) |
 | `wc` | `-l` (righe) | Conta il numero di righe di sequenza | [GNU Coreutils — `wc`](https://www.gnu.org/software/coreutils/manual/html_node/wc-invocation.html) |
 
 ---
@@ -256,5 +268,6 @@ touch /tmp/m04_lab/vuoto.fasta
 ---
 
 ## Prossimo passo
+→ Allenati a memoria con il drill: `./drills/check.sh m04_qc_check` (vedi [drills/DRILLS.md](../drills/DRILLS.md))
 → Completa l'esercizio completo: [exercises/ex-04-condizionali-qc.md](exercises/ex-04-condizionali-qc.md)
 → Poi vai a: [module-05-loop-batch.md](module-05-loop-batch.md)

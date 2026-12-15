@@ -254,5 +254,6 @@ EOF
 ---
 
 ## Prossimo passo
+→ Allenati a memoria con il drill: `./drills/check.sh m02_metadata_vars` (vedi [drills/DRILLS.md](../drills/DRILLS.md))
 → Completa l'esercizio completo: [exercises/ex-02-variabili-metadati.md](exercises/ex-02-variabili-metadati.md)
 → Poi vai a: [module-03-io-pipe-filtri.md](module-03-io-pipe-filtri.md)
