@@ -15,3 +15,12 @@
 # =============================================================================
 
 # Scrivi qui il tuo codice da zero (senza sbirciare learning/)
+
+$file="$01"
+
+$n_seq=$(grep -c "^>" $file)
+$n_righe=$(wc -l $file)
+
+echo $n_seq
+echo $n_righe
+echo $(grep "^>" $file)
